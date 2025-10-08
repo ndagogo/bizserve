@@ -1,0 +1,120 @@
+<!-- Dashboard -->
+<li class="nav-item">
+    <a class="nav-link active" href="{% url 'dashboard:dashboard' %}">
+        <i class="bi bi-speedometer2"></i>
+        <span>Dashboard</span>
+    </a>
+</li>
+
+<!-- Super Admin & Admin Sections -->
+{% if user.user_type in 'super_admin,admin' %}
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-people"></i>
+        <span>User Management</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'tasks:task_list' %}">
+        <i class="bi bi-tasks"></i>
+        <span>All Tasks</span>
+        <span class="badge bg-danger ms-auto">12</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-plus-circle"></i>
+        <span>Create Task</span>
+    </a>
+</li>
+{% endif %}
+
+<!-- Staff Sections -->
+<!-- Staff Sections -->
+{% if user.user_type == 'staff' %}
+<li class="nav-item">
+    <a class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}" href="{% url 'tasks:task_list' %}">
+        <i class="bi bi-inbox"></i>
+        <span>My Tasks</span>
+        <span class="badge bg-primary ms-auto">{{ user.assigned_tasks.count }}</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'tasks:task_list' %}?status=pending">
+        <i class="bi bi-clock-history"></i>
+        <span>Pending Tasks</span>
+        <span class="badge bg-warning ms-auto">New</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="{% url 'tasks:task_list' %}?status=processing">
+        <i class="bi bi-gear"></i>
+        <span>In Progress</span>
+        <span class="badge bg-info ms-auto">Active</span>
+    </a>
+</li>
+{% endif %}
+<!-- Partner Sections -->
+{% if user.user_type == 'partner' %}
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-cloud-upload"></i>
+        <span>Submit Job</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-clock-history"></i>
+        <span>My Submissions</span>
+    </a>
+</li>
+{% endif %}
+
+<!-- Financial Sections -->
+{% if user.user_type in 'staff,partner' %}
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-wallet2"></i>
+        <span>My Wallet</span>
+        <span class="badge bg-success ms-auto">$1,250</span>
+    </a>
+</li>
+{% endif %}
+
+<!-- Reports & Analytics -->
+{% if user.user_type in 'super_admin,admin' %}
+<li class="nav-item mt-3">
+    <small class="text-white-50 px-3">ANALYTICS</small>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-bar-chart"></i>
+        <span>Reports</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-graph-up-arrow"></i>
+        <span>Analytics</span>
+    </a>
+</li>
+{% endif %}
+
+<!-- System Admin -->
+{% if user.user_type == 'super_admin' %}
+<li class="nav-item mt-3">
+    <small class="text-white-50 px-3">SYSTEM</small>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="/admin/">
+        <i class="bi bi-gear"></i>
+        <span>System Admin</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link" href="#">
+        <i class="bi bi-shield-check"></i>
+        <span>Security</span>
+    </a>
+</li>
+{% endif %}

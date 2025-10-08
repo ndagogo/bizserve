@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ dashboard_title }} - 2c2d Solutions{% endblock %}
+
+{% block page_title %}{{ dashboard_title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Welcome Card -->
+    <div class="col-12 mb-4">
+        <div class="card dashboard-card border-0 bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="card-title mb-2">Welcome back, {{ user.get_full_name|default:user.username }}! 👋</h3>
+                        <p class="card-text mb-0">
+                            Here's what's happening with your {{ user.get_user_type_display|lower }} account today.
+                            <span class="badge bg-light text-dark ms-2">{{ dashboard_type|upper }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="card-icon bg-white bg-opacity-25 d-inline-flex">
+                            <i class="bi bi-{% if user.user_type == 'super_admin' %}shield-check{% elif user.user_type == 'admin' %}person-gear{% elif user.user_type == 'staff' %}person-check{% else %}building{% endif %} text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    {% if user.user_type in 'super_admin,admin' %}
+    <!-- Admin Stats -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-primary bg-opacity-10 text-primary mx-auto">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3 class="stat-number text-primary">24</h3>
+                <p class="text-muted mb-0">Total Users</p>
+                <small class="text-success"><i class="bi bi-arrow-up"></i> 12% increase</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-success bg-opacity-10 text-success mx-auto">
+                    <i class="bi bi-tasks"></i>
+                </div>
+                <h3 class="stat-number text-success">156</h3>
+                <p class="text-muted mb-0">Active Tasks</p>
+                <small class="text-danger"><i class="bi bi-arrow-down"></i> 5% decrease</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-warning bg-opacity-10 text-warning mx-auto">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h3 class="stat-number text-warning">12</h3>
+                <p class="text-muted mb-0">Pending Approval</p>
+                <small class="text-warning">Requires attention</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-info bg-opacity-10 text-info mx-auto">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <h3 class="stat-number text-info">$8,540</h3>
+                <p class="text-muted mb-0">Revenue</p>
+                <small class="text-success"><i class="bi bi-arrow-up"></i> 23% growth</small>
+            </div>
+        </div>
+    </div>
+    
+    {% elif user.user_type == 'staff' %}
+    <!-- Staff Stats -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-primary bg-opacity-10 text-primary mx-auto">
+                    <i class="bi bi-inbox"></i>
+                </div>
+                <h3 class="stat-number text-primary">8</h3>
+                <p class="text-muted mb-0">Assigned Tasks</p>
+                <small class="text-warning">2 due today</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-success bg-opacity-10 text-success mx-auto">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h3 class="stat-number text-success">42</h3>
+                <p class="text-muted mb-0">Completed</p>
+                <small class="text-success">This month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-warning bg-opacity-10 text-warning mx-auto">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <h3 class="stat-number text-warning">3</h3>
+                <p class="text-muted mb-0">In Progress</p>
+                <small class="text-info">65% average</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-info bg-opacity-10 text-info mx-auto">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <h3 class="stat-number text-info">$1,250</h3>
+                <p class="text-muted mb-0">Wallet Balance</p>
+                <small class="text-success">Available</small>
+            </div>
+        </div>
+    </div>
+    
+    {% elif user.user_type == 'partner' %}
+    <!-- Partner Stats -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-primary bg-opacity-10 text-primary mx-auto">
+                    <i class="bi bi-cloud-upload"></i>
+                </div>
+                <h3 class="stat-number text-primary">15</h3>
+                <p class="text-muted mb-0">Jobs Submitted</p>
+                <small class="text-success">This month</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-success bg-opacity-10 text-success mx-auto">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h3 class="stat-number text-success">12</h3>
+                <p class="text-muted mb-0">Completed</p>
+                <small class="text-success">80% success rate</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-warning bg-opacity-10 text-warning mx-auto">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <h3 class="stat-number text-warning">3</h3>
+                <p class="text-muted mb-0">In Progress</p>
+                <small class="text-warning">Processing</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card">
+            <div class="card-body stat-card">
+                <div class="card-icon bg-info bg-opacity-10 text-info mx-auto">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <h3 class="stat-number text-info">$3,450</h3>
+                <p class="text-muted mb-0">Total Earnings</p>
+                <small class="text-success">Lifetime</small>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-8">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% if user.user_type in 'super_admin,admin' %}
+                    <div class="col-sm-6 col-md-4">
+                        <a href="{% url 'tasks:create_task' %}" class="btn btn-outline-primary w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-plus-circle fs-2 mb-2"></i>
+                            <span>Create Task</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-success w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-people fs-2 mb-2"></i>
+                            <span>Manage Users</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="/admin/" class="btn btn-outline-info w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-speedometer2 fs-2 mb-2"></i>
+                            <span>Admin Panel</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'staff' %}
+                    <div class="col-sm-6 col-md-4">
+                        <a href="{% url 'tasks:task_list' %}" class="btn btn-outline-primary w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-inbox fs-2 mb-2"></i>
+                            <span>My Tasks</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-success w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-graph-up fs-2 mb-2"></i>
+                            <span>Performance</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-info w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-wallet2 fs-2 mb-2"></i>
+                            <span>My Wallet</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'partner' %}
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-primary w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-cloud-upload fs-2 mb-2"></i>
+                            <span>Submit Job</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-success w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-clock-history fs-2 mb-2"></i>
+                            <span>Track Jobs</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <a href="#" class="btn btn-outline-info w-100 h-100 p-3 d-flex flex-column align-items-center">
+                            <i class="bi bi-cash-coin fs-2 mb-2"></i>
+                            <span>Payments</span>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Status -->
+    <div class="col-lg-4">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-bottom-0">
+                <h5 class="card-title mb-0">System Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>System Uptime</span>
+                        <span class="text-success">99.9%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" style="width: 99.9%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Task Processing</span>
+                        <span class="text-primary">87%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-primary" style="width: 87%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>User Satisfaction</span>
+                        <span class="text-info">94%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" style="width: 94%"></div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <span class="badge bg-success">All Systems Operational</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card dashboard-card">
+            <div class="card-header bg-transparent border-bottom-0 d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Activity</h5>
+                <a href="#" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for i in "12345" %}
+                    <div class="list-group-item px-0">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <div class="avatar avatar-sm">
+                                    <i class="bi bi-person-circle fs-4 text-muted"></i>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="small text-muted">Just now</div>
+                                <span class="fw-medium">System notification</span>
+                                <span class="text-muted">- Welcome to your new dashboard</span>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge bg-light text-dark">New</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}
+    {% include 'includes/sidebar_nav.html' %}
+{% endblock %}

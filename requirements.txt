@@ -1,0 +1,40 @@
+# Core Django
+Django
+djangorestframework
+django-cors-headers
+
+# Database
+psycopg2-binary
+
+# Celery & Redis
+celery
+redis
+
+# Real-time features (optional - can be added later)
+# channels==4.0.0
+# channels-redis==4.1.0
+
+# Authentication & Security
+django-otp
+django-two-factor-auth
+django-crispy-forms
+crispy-bootstrap5
+
+# File handling & Media
+Pillow
+
+# Environment variables
+python-decouple
+
+# Static files & Deployment
+whitenoise
+gunicorn
+
+# Reporting & Excel
+reportlab
+openpyxl
+
+# Filtering
+django-filter
+
+phonenumbers==8.13.27  # Add this line
