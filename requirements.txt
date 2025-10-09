@@ -11,8 +11,8 @@ celery
 redis
 
 # Real-time features (optional - can be added later)
-# channels==4.0.0
-# channels-redis==4.1.0
+channels
+channels-redis
 
 # Authentication & Security
 django-otp
