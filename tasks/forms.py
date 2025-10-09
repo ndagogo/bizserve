@@ -54,3 +54,10 @@ class TaskCommentForm(forms.ModelForm):
                 'class': 'form-control'
             }),
         }
+
+class TaskDeclineForm(forms.Form):
+    reason = forms.CharField(
+        widget=forms.Textarea(attrs={'rows': 4, 'placeholder': 'Explain why you cannot accept this task...'}),
+        label='Decline Reason',
+        required=True
+    )

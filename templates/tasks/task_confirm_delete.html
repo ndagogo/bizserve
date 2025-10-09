@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Task - 2c2d Solutions{% endblock %}
+
+{% block page_title %}Delete Task{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card dashboard-card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">Confirm Deletion</h5>
+            </div>
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle display-1 text-danger"></i>
+                <h4 class="mt-3">Are you sure?</h4>
+                <p class="text-muted">
+                    You are about to delete the task: <strong>"{{ task.title }}"</strong>. 
+                    This action cannot be undone.
+                </p>
+                
+                <div class="task-preview p-3 border rounded bg-light mb-4">
+                    <strong>{{ task.title }}</strong>
+                    <br>
+                    <small class="text-muted">
+                        Type: {{ task.get_task_type_display }} | 
+                        Status: {{ task.get_status_display }} | 
+                        Created: {{ task.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>Yes, Delete Task
+                        </button>
+                        <a href="{% url 'tasks:task_detail' task.id %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

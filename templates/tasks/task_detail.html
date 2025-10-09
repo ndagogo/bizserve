@@ -75,7 +75,7 @@
         </div>
 
         <!-- Workflow Actions -->
-        {% if can_accept or can_complete or can_approve %}
+        {% if can_accept or can_decline or can_complete or can_approve %}
         <div class="card dashboard-card mb-4">
             <div class="card-header">
                 <h6 class="card-title mb-0">Task Actions</h6>
@@ -86,6 +86,12 @@
                     <a href="{% url 'tasks:accept_task' task.id %}" class="btn btn-success">
                         <i class="bi bi-check-circle me-2"></i>Accept Task
                     </a>
+                    {% endif %}
+                    
+                    {% if can_decline %}
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#declineModal">
+                        <i class="bi bi-x-circle me-2"></i>Decline Task
+                    </button>
                     {% endif %}
                     
                     {% if task.status == 'accepted' and user == task.assigned_to %}
@@ -115,6 +121,14 @@
                     </a>
                     {% endif %}
                 </div>
+                
+                {% if task.status == 'declined' %}
+                <div class="alert alert-danger mt-3">
+                    <h6 class="alert-heading">❌ Task Declined</h6>
+                    <p class="mb-0"><strong>Reason:</strong> {{ task.decline_reason }}</p>
+                    <small class="text-muted">This task was declined by the assigned staff member.</small>
+                </div>
+                {% endif %}
                 
                 {% if task.status == 'queried' %}
                 <div class="alert alert-warning mt-3">
@@ -360,6 +374,51 @@
         </div>
     </div>
 </div>
+
+
+<!-- Decline Modal -->
+<!-- Simple Decline Modal - No Django Form -->
+<div class="modal fade" id="declineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Decline Task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'tasks:decline_task' task.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> Declining a task will notify the admin and this task will be returned unassigned.
+                    </div>
+                    <p class="text-muted">Please provide a reason for declining this task:</p>
+                    <div class="mb-3">
+                        <label for="declineReason" class="form-label">Reason for Decline</label>
+                        <textarea 
+                            name="reason" 
+                            class="form-control" 
+                            id="declineReason" 
+                            rows="4" 
+                            placeholder="Explain why you cannot accept this task (e.g., too busy, lack expertise, conflicting priorities...)"
+                            required
+                        ></textarea>
+                        <div class="form-text">This reason will be visible to the task creator.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i>Decline Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
 
 <style>
 .timeline {

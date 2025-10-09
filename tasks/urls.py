@@ -15,6 +15,7 @@ urlpatterns = [
     
     # Task workflow actions
     path('<int:task_id>/accept/', views.accept_task, name='accept_task'),
+    path('<int:task_id>/decline/', views.decline_task, name='decline_task'),  # Staff can decline / reject task
     path('<int:task_id>/start/', views.start_task, name='start_task'),
     path('<int:task_id>/complete/', views.complete_task, name='complete_task'),
     path('<int:task_id>/approve/', views.approve_task, name='approve_task'),

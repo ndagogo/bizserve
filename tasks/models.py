@@ -40,11 +40,13 @@ class Task(models.Model):
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     query_reason = models.TextField(blank=True, null=True)
+    decline_reason = models.TextField(blank=True, null=True)  # Add this line
     
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     accepted_at = models.DateTimeField(null=True, blank=True)
+    declined_at = models.DateTimeField(null=True, blank=True)
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     approved_at = models.DateTimeField(null=True, blank=True)
@@ -82,12 +84,17 @@ class Task(models.Model):
     
     def can_accept(self):
         return self.status == 'pending' and self.assigned_to != self.created_by
+
+    def can_decline(self):
+        return self.status == 'pending' and self.assigned_to != self.created_by
     
     def can_complete(self):
         return self.status in ['accepted', 'processing']
     
     def can_approve(self):
         return self.status == 'completed' and self.created_by != self.assigned_to
+    
+     
 
 class TaskDocument(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='documents')

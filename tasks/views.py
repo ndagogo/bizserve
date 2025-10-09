@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
 from .models import Task, TaskDocument, TaskComment
-from .forms import TaskCreateForm, TaskUpdateForm, TaskQueryForm, TaskDocumentForm, TaskCommentForm
+from .forms import TaskCreateForm, TaskUpdateForm, TaskQueryForm, TaskDocumentForm, TaskCommentForm, TaskDeclineForm
 
 
 @login_required
@@ -36,6 +36,7 @@ def task_list(request):
     status_counts = {
         'pending': all_user_tasks.filter(status='pending').count(),
         'accepted': all_user_tasks.filter(status='accepted').count(),
+        'declined': all_user_tasks.filter(status='declined').count(),
         'processing': all_user_tasks.filter(status='processing').count(),
         'completed': all_user_tasks.filter(status='completed').count(),
         'approved': all_user_tasks.filter(status='approved').count(),
@@ -50,6 +51,9 @@ def task_list(request):
         'accepted_count': tasks.filter(status='accepted').count(),
         'processing_count': tasks.filter(status='processing').count(),
         'completed_count': tasks.filter(status='completed').count(),
+        'approved_count': tasks.filter(status='approved').count(),
+        'queried_count': tasks.filter(status='queried').count(),
+        'declined_count': tasks.filter(status='declined').count(),
         'current_status': request.GET.get('status', ''),
     }
     return render(request, 'tasks/task_list.html', context)
@@ -65,6 +69,7 @@ def task_detail(request, task_id):
     # Check permissions
     can_edit = request.user == task.created_by or request.user.user_type in ['super_admin', 'admin']
     can_accept = task.can_accept() and request.user == task.assigned_to
+    can_decline = task.can_decline() and request.user == task.assigned_to  # Staff can decline / reject task
     can_complete = task.can_complete() and request.user == task.assigned_to
     can_approve = task.can_approve() and request.user == task.created_by
     
@@ -113,6 +118,7 @@ def task_detail(request, task_id):
         'query_form': query_form,
         'can_edit': can_edit,
         'can_accept': can_accept,
+        'can_decline': can_decline,
         'can_complete': can_complete,
         'can_approve': can_approve,
     }
@@ -328,3 +334,68 @@ def delete_task(request, task_id):
     
     context = {'task': task}
     return render(request, 'tasks/task_confirm_delete.html', context)
+
+
+@login_required
+def decline_task(request, task_id):
+    """Staff declines a task with reason"""
+    task = get_object_or_404(Task, id=task_id)
+    
+    if not task.can_decline() or request.user != task.assigned_to:
+        messages.error(request, 'You cannot decline this task.')
+        return redirect('tasks:task_detail', task_id=task.id)
+    
+    if request.method == 'POST':
+        # Get the reason from POST data directly
+        reason = request.POST.get('reason', '').strip()
+        
+        if not reason:
+            messages.error(request, 'Please provide a reason for declining the task.')
+            return redirect('tasks:task_detail', task_id=task.id)
+        
+        task.status = 'declined'
+        task.decline_reason = reason
+        task.save()
+        
+        # Add system note
+        TaskComment.objects.create(
+            task=task,
+            user=request.user,
+            comment=f"Task declined by {request.user.get_full_name()}. Reason: {task.decline_reason}",
+            is_system_note=True
+        )
+        
+        messages.warning(request, 'Task has been declined.')
+        return redirect('tasks:task_detail', task_id=task.id)
+    
+    # If GET request, redirect to task detail (modal will handle the form)
+    return redirect('tasks:task_detail', task_id=task.id)
+    """Staff declines a task with reason"""
+    task = get_object_or_404(Task, id=task_id)
+    
+    if not task.can_decline() or request.user != task.assigned_to:
+        messages.error(request, 'You cannot decline this task.')
+        return redirect('tasks:task_detail', task_id=task.id)
+    
+    if request.method == 'POST':
+        form = TaskDeclineForm(request.POST)
+        if form.is_valid():
+            task.status = 'declined'
+            task.decline_reason = form.cleaned_data['reason']
+            task.save()
+            
+            # Add system note
+            TaskComment.objects.create(
+                task=task,
+                user=request.user,
+                comment=f"Task declined by {request.user.get_full_name()}. Reason: {task.decline_reason}",
+                is_system_note=True
+            )
+            
+            messages.warning(request, 'Task has been declined.')
+            return redirect('tasks:task_detail', task_id=task.id)
+    else:
+        form = TaskDeclineForm()
+    
+    # If GET request, show decline form in modal
+    return redirect('tasks:task_detail', task_id=task.id)
