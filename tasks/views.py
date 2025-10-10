@@ -273,6 +273,59 @@ def approve_task(request, task_id):
         messages.error(request, 'You cannot approve this task.')
         return redirect('tasks:task_detail', task_id=task.id)
     
+    # Store old status
+    old_status = task.status
+    
+    task.status = 'approved'
+    task.approved_at = timezone.now()
+    task.save()
+    
+    # MANUALLY PROCESS PAYMENT (since signals might not be working)
+    from wallet.models import Wallet
+    try:
+        if old_status != 'approved' and task.amount > 0:
+            staff_wallet, created = Wallet.objects.get_or_create(user=task.assigned_to)
+            
+            # Check if payment was already made
+            existing_payment = staff_wallet.transactions.filter(task=task, transaction_type='credit').exists()
+            
+            if not existing_payment:
+                description = f"Payment for completed task: {task.title}"
+                staff_wallet.credit(task.amount, description, task)
+                
+                # Add system note
+                TaskComment.objects.create(
+                    task=task,
+                    user=request.user,
+                    comment=f"💰 Payment of ${task.amount} credited to {task.assigned_to.get_full_name()}'s wallet for task completion",
+                    is_system_note=True
+                )
+                
+                messages.success(request, f'Task approved successfully! ${task.amount} credited to staff wallet.')
+            else:
+                messages.success(request, 'Task approved successfully! (Payment was already processed)')
+        else:
+            messages.success(request, 'Task approved successfully!')
+            
+    except Exception as e:
+        messages.warning(request, f'Task approved but payment failed: {str(e)}')
+    
+    # Add approval system note
+    TaskComment.objects.create(
+        task=task,
+        user=request.user,
+        comment=f"Task approved by {request.user.get_full_name()}",
+        is_system_note=True
+    )
+    
+    return redirect('tasks:task_detail', task_id=task.id)
+    """Admin approves completed task"""
+    task = get_object_or_404(Task, id=task_id)
+    
+    if not task.can_approve() or request.user != task.created_by:
+        messages.error(request, 'You cannot approve this task.')
+        return redirect('tasks:task_detail', task_id=task.id)
+    
     task.status = 'approved'
     task.approved_at = timezone.now()
     task.save()
@@ -302,6 +355,7 @@ def query_task(request, task_id):
         if form.is_valid():
             task.status = 'queried'
             task.query_reason = form.cleaned_data['reason']
+            task.queried_at = timezone.now()  # Add this line
             task.save()
             
             # Add system note

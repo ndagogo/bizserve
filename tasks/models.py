@@ -42,6 +42,7 @@ class Task(models.Model):
     query_reason = models.TextField(blank=True, null=True)
     decline_reason = models.TextField(blank=True, null=True)  # Add this line
     
+    
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -50,6 +51,8 @@ class Task(models.Model):
     started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     approved_at = models.DateTimeField(null=True, blank=True)
+    queried_at = models.DateTimeField(null=True, blank=True)  # Add this line
+    
     
     class Meta:
         ordering = ['-created_at']

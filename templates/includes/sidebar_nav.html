@@ -30,7 +30,6 @@
 {% endif %}
 
 <!-- Staff Sections -->
-<!-- Staff Sections -->
 {% if user.user_type == 'staff' %}
 <li class="nav-item">
     <a class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}" href="{% url 'tasks:task_list' %}">
@@ -71,12 +70,13 @@
 {% endif %}
 
 <!-- Financial Sections -->
+<!-- Wallet Link for Staff & Partners -->
 {% if user.user_type in 'staff,partner' %}
 <li class="nav-item">
-    <a class="nav-link" href="#">
+    <a class="nav-link {% if 'wallet' in request.path %}active{% endif %}" href="{% url 'wallet:wallet_detail' %}">
         <i class="bi bi-wallet2"></i>
         <span>My Wallet</span>
-        <span class="badge bg-success ms-auto">$1,250</span>
+        <span class="badge bg-success ms-auto">${{ user.wallet.balance }}</span>
     </a>
 </li>
 {% endif %}

@@ -100,7 +100,7 @@
                     </a>
                     {% endif %}
                     
-                    {% if can_complete %}
+                    {% if task.status == 'processing' and user == task.assigned_to %}
                     <a href="{% url 'tasks:complete_task' task.id %}" class="btn btn-info">
                         <i class="bi bi-flag me-2"></i>Mark Complete
                     </a>
@@ -198,6 +198,25 @@
                         </div>
                     </div>
                     {% endif %}
+
+                    <!-- Task Queried -->
+                    {% if task.queried_at %}
+                    <div class="timeline-item active">
+                        <div class="timeline-marker bg-danger"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Task Queried</h6>
+                            <small class="text-muted">{{ task.queried_at|date:"M d, Y H:i" }}</small>
+                            <p class="mb-0">by {{ task.created_by.get_full_name|default:task.created_by.username }}</p>
+                            {% if task.query_reason %}
+                            <div class="mt-1 p-2 bg-light rounded">
+                                <small class="text-muted"><strong>Reason:</strong> {{ task.query_reason }}</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+
                 </div>
             </div>
         </div>

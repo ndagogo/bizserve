@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Request Withdrawal - 2c2d Solutions{% endblock %}
+
+{% block page_title %}Request Withdrawal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Wallet Balance Card -->
+        <div class="card dashboard-card mb-4">
+            <div class="card-body text-center">
+                <h4 class="text-success mb-2">${{ wallet.balance }}</h4>
+                <p class="text-muted mb-0">Available Balance</p>
+            </div>
+        </div>
+
+        <!-- Withdrawal Form -->
+        <div class="card dashboard-card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Withdrawal Request</h5>
+            </div>
+            <div class="card-body">
+                <!-- Available Methods -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6>Available Withdrawal Methods</h6>
+                        <div class="row g-3">
+                            {% for method in withdrawal_methods %}
+                            <div class="col-md-6">
+                                <div class="card border {% if method.is_active %}border-primary{% else %}border-secondary{% endif %}">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ method.name }}</h6>
+                                        <p class="card-text small text-muted mb-2">
+                                            {{ method.description }}
+                                        </p>
+                                        <div class="d-flex justify-content-between small">
+                                            <span>Fee:</span>
+                                            <span class="fw-medium">
+                                                {% if method.fee_type == 'fixed' %}
+                                                ${{ method.fee_amount }}
+                                                {% else %}
+                                                {{ method.fee_percentage }}%
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                        <div class="d-flex justify-content-between small">
+                                            <span>Min Amount:</span>
+                                            <span class="fw-medium">${{ method.minimum_amount }}</span>
+                                        </div>
+                                        {% if method.maximum_amount %}
+                                        <div class="d-flex justify-content-between small">
+                                            <span>Max Amount:</span>
+                                            <span class="fw-medium">${{ method.maximum_amount }}</span>
+                                        </div>
+                                        {% endif %}
+                                        <div class="d-flex justify-content-between small">
+                                            <span>Processing:</span>
+                                            <span class="fw-medium">{{ method.processing_time }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-warning">
+                                    No withdrawal methods available at the moment.
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Form -->
+                <form method="post" id="withdrawalForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.withdrawal_method.id_for_label }}" class="form-label">Withdrawal Method</label>
+                                {{ form.withdrawal_method }}
+                                {% if form.withdrawal_method.errors %}
+                                <div class="text-danger small">{{ form.withdrawal_method.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">Amount</label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                <div class="text-danger small">{{ form.amount.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Fields Based on Method -->
+                    <div id="methodFields" class="mb-4">
+                        <!-- Fields will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Fee Calculation -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title">Fee Calculation</h6>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <small class="text-muted">Withdrawal Amount</small>
+                                    <div class="fw-bold" id="amountDisplay">$0.00</div>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted">Processing Fee</small>
+                                    <div class="fw-bold text-danger" id="feeDisplay">$0.00</div>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted">You Receive</small>
+                                    <div class="fw-bold text-success" id="netDisplay">$0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-2"></i>Submit Withdrawal Request
+                        </button>
+                        <a href="{% url 'wallet:wallet_detail' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for dynamic form handling -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const withdrawalMethodSelect = document.getElementById('{{ form.withdrawal_method.id_for_label }}');
+    const amountInput = document.getElementById('{{ form.amount.id_for_label }}');
+    const methodFields = document.getElementById('methodFields');
+    const amountDisplay = document.getElementById('amountDisplay');
+    const feeDisplay = document.getElementById('feeDisplay');
+    const netDisplay = document.getElementById('netDisplay');
+
+    const methodFieldsConfig = {
+        'bank': `
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="bank_name" class="form-label">Bank Name</label>
+                        <input type="text" class="form-control" id="bank_name" name="bank_name" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="account_number" class="form-label">Account Number</label>
+                        <input type="text" class="form-control" id="account_number" name="account_number" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="account_name" class="form-label">Account Name</label>
+                        <input type="text" class="form-control" id="account_name" name="account_name" required>
+                    </div>
+                </div>
+            </div>
+        `,
+        'paypal': `
+            <div class="mb-3">
+                <label for="paypal_email" class="form-label">PayPal Email</label>
+                <input type="email" class="form-control" id="paypal_email" name="paypal_email" required>
+            </div>
+        `,
+        'crypto': `
+            <div class="mb-3">
+                <label for="crypto_wallet" class="form-label">Cryptocurrency Wallet Address</label>
+                <input type="text" class="form-control" id="crypto_wallet" name="crypto_wallet" required>
+            </div>
+        `,
+        'mobile_money': `
+            <div class="mb-3">
+                <label for="mobile_number" class="form-label">Mobile Number</label>
+                <input type="text" class="form-control" id="mobile_number" name="mobile_number" required>
+            </div>
+        `,
+        'card': `
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                For card withdrawals, we will use the card details from your previous transactions.
+            </div>
+        `
+    };
+
+    function updateMethodFields() {
+        const selectedOption = withdrawalMethodSelect.options[withdrawalMethodSelect.selectedIndex];
+        const methodType = selectedOption.getAttribute('data-type');
+        
+        methodFields.innerHTML = methodFieldsConfig[methodType] || '';
+        calculateFees();
+    }
+
+    function calculateFees() {
+        const amount = parseFloat(amountInput.value) || 0;
+        const selectedOption = withdrawalMethodSelect.options[withdrawalMethodSelect.selectedIndex];
+        const feeType = selectedOption.getAttribute('data-fee-type');
+        const feeAmount = parseFloat(selectedOption.getAttribute('data-fee-amount')) || 0;
+        const feePercentage = parseFloat(selectedOption.getAttribute('data-fee-percentage')) || 0;
+
+        let fee = 0;
+        if (feeType === 'fixed') {
+            fee = feeAmount;
+        } else if (feeType === 'percentage') {
+            fee = (amount * feePercentage) / 100;
+        }
+
+        const netAmount = amount - fee;
+
+        amountDisplay.textContent = `$${amount.toFixed(2)}`;
+        feeDisplay.textContent = `$${fee.toFixed(2)}`;
+        netDisplay.textContent = `$${netAmount.toFixed(2)}`;
+    }
+
+    withdrawalMethodSelect.addEventListener('change', updateMethodFields);
+    amountInput.addEventListener('input', calculateFees);
+
+    // Initialize
+    updateMethodFields();
+});
+</script>
+{% endblock %}
